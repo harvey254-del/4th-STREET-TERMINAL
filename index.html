@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4TH STREET TERMINAL</title>
+  <meta name="description" content="4th Street Quantitative Trading Terminal — Kenyan & global multi-asset algorithmic workstation">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="terminal-body">
+  <!-- Top Header Bar -->
+  <header class="top-nav">
+    <div class="brand-badge">
+      <img src="logo.png" alt="4S" class="brand-logo">
+      <span class="brand-text">4TH STREET</span>
+      <span class="brand-sub">TERMINAL</span>
+    </div>
+
+    <!-- Command Line -->
+    <div class="cli-container">
+      <span class="cli-prompt">4TH-STREET &gt;</span>
+      <input type="text" id="terminal-cli" placeholder="Enter symbol (SCOM, EQTY, CIC-MMF, USDKES, AAPL) ..." autocomplete="off" spellcheck="false">
+      <button id="cli-go-btn" class="cli-go">GO</button>
+    </div>
+
+    <!-- Function Keys -->
+    <div class="quick-fkeys">
+      <button class="fkey active" data-tab="tab-4thstreet">F7 4TH ST</button>
+      <button class="fkey" data-tab="tab-portfolio">F5 DESK</button>
+      <button class="fkey" data-tab="tab-strategy">F6 STRAT</button>
+      <button class="fkey" data-tab="tab-quant">F1 QUANT</button>
+      <a href="/nse_quant_dashboard.html" target="_blank" class="fkey" style="text-decoration:none;display:inline-flex;align-items:center;">20YR</a>
+      <a href="/nse_derivatives_arena.html" target="_blank" class="fkey" style="text-decoration:none;display:inline-flex;align-items:center;">DERIV</a>
+      <a href="/nse_forward_predictor.html" target="_blank" class="fkey" style="text-decoration:none;display:inline-flex;align-items:center;">PRED</a>
+    </div>
+
+    <!-- World Clocks -->
+    <div class="clock-deck">
+      <div class="clock-item"><span class="clock-lbl">NBO</span><span class="clock-val highlight-amber" id="clock-nbo">--:--:--</span></div>
+      <div class="clock-item"><span class="clock-lbl">NYC</span><span class="clock-val" id="clock-nyc">--:--:--</span></div>
+      <div class="clock-item"><span class="clock-lbl">LON</span><span class="clock-val" id="clock-lon">--:--:--</span></div>
+      <div class="clock-item"><span class="clock-lbl">TYO</span><span class="clock-val" id="clock-tyo">--:--:--</span></div>
+      <div class="status-indicator live-pulse"><span></span>LIVE</div>
+    </div>
+  </header>
+
+  <!-- Ticker Tape -->
+  <div class="ticker-tape-container">
+    <div class="ticker-tape-track" id="ticker-tape">
+      <div class="tape-placeholder">Connecting to market feeds...</div>
+    </div>
+  </div>
+
+  <!-- Alpha Radar Bar -->
+  <div class="radar-bar" id="radar-bar">
+    <div class="radar-badge"><span class="radar-ping"></span>ALPHA RADAR</div>
+    <div class="radar-ticker-content" id="radar-content">
+      <span class="radar-tag blink-tag" id="radar-tag">DISLOCATION</span>
+      <span class="radar-headline" id="radar-text">EQTY.KE / KCB.KE Banking Duopoly Diverged (Z = -2.14). Undervalued by 4.2%.</span>
+      <span class="radar-stat" id="radar-stat">Win: 82% | Exp: +5.4%</span>
+    </div>
+    <div class="radar-actions">
+      <button class="radar-exec-btn" id="radar-quick-hedge-btn">HEDGE</button>
+      <button class="radar-desk-btn" id="radar-view-desk-btn">DESK</button>
+    </div>
+  </div>
+
+  <!-- Main Workstation Layout -->
+  <main class="workstation-grid">
+    
+    <!-- LEFT PANEL: Watchlist -->
+    <aside class="left-panel">
+      <div class="panel-header">
+        <span class="panel-title">MONITOR</span>
+        <div class="search-mini">
+          <input type="text" id="filter-input" placeholder="Filter...">
+        </div>
+      </div>
+      
+      <!-- Watchlist Categories -->
+      <div class="category-tabs">
+        <button class="cat-btn active" data-cat="Kenya NSE">NSE</button>
+        <button class="cat-btn" data-cat="Kenya Funds & MMFs">MMF</button>
+        <button class="cat-btn" data-cat="Kenya FX & Bonds">FX</button>
+        <button class="cat-btn" data-cat="Kenya Indices">IDX</button>
+        <button class="cat-btn" data-cat="Global">GLBL</button>
+        <button class="cat-btn" data-cat="ALL">ALL</button>
+      </div>
+
+      <!-- Watchlist Table -->
+      <div class="watchlist-scroll">
+        <table class="watchlist-table">
+          <thead>
+            <tr>
+              <th align="left">TICKER</th>
+              <th align="right">LAST</th>
+              <th align="right">CHG</th>
+              <th align="right">%CHG</th>
+            </tr>
+          </thead>
+          <tbody id="watchlist-body">
+            <tr><td colspan="4" class="loading-cell">Loading asset prices...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Add Ticker -->
+      <div class="add-symbol-bar">
+        <input type="text" id="add-symbol-input" placeholder="+ Add Ticker">
+        <button id="add-symbol-btn">+</button>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: Chart -->
+    <section class="center-panel">
+      
+      <!-- Asset Info Bar -->
+      <div class="asset-hero-bar">
+        <div class="asset-main-info">
+          <div class="asset-symbol-block">
+            <h1 class="asset-symbol" id="hero-symbol">SCOM.KE</h1>
+            <span class="asset-exchange" id="hero-exchange">NAIROBI SECURITIES EXCHANGE</span>
+            <span class="asset-name" id="hero-name">Safaricom PLC</span>
+          </div>
+          <div class="asset-quote-block">
+            <div class="asset-price" id="hero-price">--.--</div>
+            <div class="asset-change-badge" id="hero-change">
+              <span id="hero-chg-val">+0.00</span> (<span id="hero-chg-pct">+0.00%</span>)
+            </div>
+          </div>
+        </div>
+
+        <div class="asset-stats-quick">
+          <div class="stat-pill"><span class="p-lbl">DAY HIGH</span><span class="p-val" id="hero-high">--</span></div>
+          <div class="stat-pill"><span class="p-lbl">DAY LOW</span><span class="p-val" id="hero-low">--</span></div>
+          <div class="stat-pill"><span class="p-lbl">52W HIGH</span><span class="p-val" id="hero-52h">--</span></div>
+          <div class="stat-pill"><span class="p-lbl">52W LOW</span><span class="p-val" id="hero-52l">--</span></div>
+        </div>
+      </div>
+
+      <!-- Chart Controls -->
+      <div class="chart-controls">
+        <div class="btn-group" id="range-toggles">
+          <button class="ctrl-btn" data-range="1d" data-interval="5m">1D</button>
+          <button class="ctrl-btn" data-range="5d" data-interval="15m">5D</button>
+          <button class="ctrl-btn" data-range="1mo" data-interval="1d">1M</button>
+          <button class="ctrl-btn" data-range="6mo" data-interval="1d">6M</button>
+          <button class="ctrl-btn active" data-range="1y" data-interval="1d">1Y</button>
+          <button class="ctrl-btn" data-range="5y" data-interval="1wk">5Y</button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="btn-group" id="type-toggles">
+          <button class="ctrl-btn active" data-type="candle">CANDLE</button>
+          <button class="ctrl-btn" data-type="area">AREA</button>
+          <button class="ctrl-btn" data-type="night" id="btn-night-toggle" title="Bruce Knuteson Day vs. Night Anomaly">DAY/NIGHT</button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="btn-group" id="overlay-toggles">
+          <button class="toggle-btn active" id="btn-sma20" data-toggle="sma20">SMA20</button>
+          <button class="toggle-btn" id="btn-sma50" data-toggle="sma50">SMA50</button>
+          <button class="toggle-btn" id="btn-bb" data-toggle="bb">BOLL</button>
+          <button class="toggle-btn active" id="btn-rsi" data-toggle="rsi">RSI</button>
+          <button class="toggle-btn active" id="btn-signals" data-toggle="signals">SIG</button>
+        </div>
+
+        <div class="chart-legend-box" id="chart-legend">
+          <span class="legend-chip l-sma20">SMA20: <b id="val-sma20">--</b></span>
+          <span class="legend-chip l-sma50">SMA50: <b id="val-sma50">--</b></span>
+          <span class="legend-chip l-rsi">RSI: <b id="val-rsi">--</b></span>
+        </div>
+      </div>
+
+      <!-- Canvas Chart -->
+      <div class="chart-canvas-wrapper" id="canvas-wrapper">
+        <canvas id="main-chart"></canvas>
+        <div class="chart-tooltip" id="chart-tooltip"></div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT PANEL: Tabs -->
+    <aside class="right-panel">
+      <!-- Tab Buttons -->
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-target="tab-4thstreet">4TH STREET</button>
+        <button class="tab-btn" data-target="tab-portfolio">DESK</button>
+        <button class="tab-btn" data-target="tab-strategy">STRAT LAB</button>
+        <button class="tab-btn" data-target="tab-radar">RADAR</button>
+        <button class="tab-btn" data-target="tab-night">DAY/NIGHT</button>
+        <button class="tab-btn" data-target="tab-quant">QUANT</button>
+        <button class="tab-btn" data-target="tab-fa">FA</button>
+        <button class="tab-btn" data-target="tab-hds">HDS</button>
+        <button class="tab-btn" data-target="tab-orderbook">L2</button>
+        <button class="tab-btn" data-target="tab-news">NEWS</button>
+      </div>
+
+      <!-- TAB: 4TH STREET EXECUTION DESK -->
+      <div class="tab-content active" id="tab-4thstreet">
+        <div class="sub-header">
+          <span>4TH STREET // DAILY EXECUTION DESK</span>
+          <span class="engine-tag highlight-green">MARKET-BEATING</span>
+        </div>
+
+        <!-- Fund Mandate -->
+        <div class="fund-mandate-card">
+          <div class="fmc-top">
+            <span class="fmc-name">FUND: 4TH STREET</span>
+            <span class="fmc-mandate">MANDATE: BEAT NSE 20 &amp; 15.65% RISK-FREE</span>
+          </div>
+          <div class="fmc-stats-grid">
+            <div class="fmc-stat">
+              <span class="fmc-lbl">TARGET CAGR</span>
+              <span class="fmc-val highlight-green">&gt; 22.5%</span>
+            </div>
+            <div class="fmc-stat">
+              <span class="fmc-lbl">MAX DD</span>
+              <span class="fmc-val highlight-amber">&lt; 12.0%</span>
+            </div>
+            <div class="fmc-stat">
+              <span class="fmc-lbl">TARGET SHARPE</span>
+              <span class="fmc-val highlight-cyan">1.50 - 1.80</span>
+            </div>
+            <div class="fmc-stat">
+              <span class="fmc-lbl">ALLOCATION</span>
+              <span class="fmc-val highlight-green">75/25</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Alpha Engines -->
+        <div class="sub-header mt-8">
+          <span>3 SYSTEMATIC ALPHA ENGINES</span>
+          <span class="engine-tag">ACTIVE</span>
+        </div>
+
+        <div class="engines-three-grid">
+          <div class="engine-box">
+            <div class="eb-head">
+              <span class="eb-num">01</span>
+              <span class="eb-title">SOVEREIGN CARRY BEDROCK</span>
+              <span class="eb-badge green-badge">15.65%</span>
+            </div>
+            <div class="eb-body">
+              <p>75% capital in 91-Day T-Bills &amp; CIC/Sanlam MMF. Yields <b>+4.29 bps/day</b> risk-free.</p>
+              <div class="eb-status">Status: <b>COMPOUNDING (ZERO EQUITY DRAG)</b></div>
+            </div>
+          </div>
+
+          <div class="engine-box">
+            <div class="eb-head">
+              <span class="eb-num">02</span>
+              <span class="eb-title">ALPHA #006 TACTICAL SNIPER</span>
+              <span class="eb-badge cyan-badge">t = +6.77</span>
+            </div>
+            <div class="eb-body">
+              <p>WorldQuant formulaic alpha <code>-1*corr(open, volume, 10)</code>. 20yr NSE backtest. Fades retail spikes on SCOM for 4-8% swing profits.</p>
+              <div class="eb-status">Status: <b>LIMIT BUY ARMED (35.90 KES)</b></div>
+            </div>
+          </div>
+
+          <div class="engine-box">
+            <div class="eb-head">
+              <span class="eb-num">03</span>
+              <span class="eb-title">NEXT DERIVATIVES ARMOR</span>
+              <span class="eb-badge amber-badge">BASIS: +14.1%</span>
+            </div>
+            <div class="eb-body">
+              <p>NSE NEXT Single Stock &amp; Index Futures. Long SCOM / Short Index extracts pure alpha without market beta.</p>
+              <div class="eb-status">Status: <b>PORTABLE ALPHA READY</b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trade Tickets -->
+        <div class="sub-header mt-12">
+          <span>DAILY TRADE TICKETS</span>
+          <span class="engine-tag highlight-green">ACTIONABLE</span>
+        </div>
+
+        <div class="trade-tickets-container" id="trade-tickets-container">
+          <div class="trade-ticket-card">
+            <div class="tt-head">
+              <span class="tt-id">TICKET-4ST-001 | EXPIRES: TODAY 15:00 EAT</span>
+              <span class="tt-action buy">BUY LIMIT</span>
+            </div>
+            <div class="tt-asset">SCOM.KE (Safaricom PLC) — Tactical Alpha #006 Fade</div>
+            <div class="tt-grid">
+              <div class="tt-cell"><span>ENTRY</span><b>35.90 KES</b></div>
+              <div class="tt-cell"><span>STOP</span><b>34.70 (-3.3%)</b></div>
+              <div class="tt-cell"><span>TARGET</span><b>38.30 (+6.7%)</b></div>
+              <div class="tt-cell"><span>ALLOC</span><b>15.0%</b></div>
+            </div>
+            <div class="tt-notes"><b>RATIONALE:</b> Morning retail volume spike faded by foreign blocks. Limit 1.5% below VWAP. R/R = 1:2.03.</div>
+            <div style="margin-top: 6px; display: flex; justify-content: flex-end;">
+              <button class="tt-exec-btn" onclick="execute4thStreetTicket('TICKET-4ST-001')">EXECUTE TICKET &gt;</button>
+            </div>
+          </div>
+
+          <div class="trade-ticket-card" style="border-left-color: var(--cyan);">
+            <div class="tt-head">
+              <span class="tt-id">TICKET-4ST-002 | CORE BEDROCK</span>
+              <span class="tt-action compound">COMPOUND</span>
+            </div>
+            <div class="tt-asset">KENYA T-BILLS / CIC MONEY MARKET FUND</div>
+            <div class="tt-grid">
+              <div class="tt-cell"><span>RATE</span><b>15.65% P.A.</b></div>
+              <div class="tt-cell"><span>CARRY</span><b>+4.29 BPS</b></div>
+              <div class="tt-cell"><span>RISK</span><b>0.0%</b></div>
+              <div class="tt-cell"><span>ALLOC</span><b>75.0%</b></div>
+            </div>
+            <div class="tt-notes"><b>RATIONALE:</b> Baseline compounding. Shields fund from equity drawdowns while waiting for statistical setups.</div>
+            <div style="margin-top: 6px; display: flex; justify-content: flex-end;">
+              <button class="tt-exec-btn" onclick="execute4thStreetTicket('TICKET-4ST-002')">EXECUTE TICKET &gt;</button>
+            </div>
+          </div>
+
+          <div class="trade-ticket-card" style="border-left-color: var(--amber);">
+            <div class="tt-head">
+              <span class="tt-id">TICKET-4ST-003 | PAIR ARBITRAGE</span>
+              <span class="tt-action spread">L/S</span>
+            </div>
+            <div class="tt-asset">EQTY.KE (Long) vs KCB.KE NEXT FUTURES (Short)</div>
+            <div class="tt-grid">
+              <div class="tt-cell"><span>Z-SCORE</span><b>-1.82</b></div>
+              <div class="tt-cell"><span>HALF-LIFE</span><b>5.2 DAYS</b></div>
+              <div class="tt-cell"><span>EXP</span><b>+5.8%</b></div>
+              <div class="tt-cell"><span>ALLOC</span><b>10.0%</b></div>
+            </div>
+            <div class="tt-notes"><b>RATIONALE:</b> Banking duopoly cointegration divergence. Market-neutral spread alpha, zero index beta.</div>
+            <div style="margin-top: 6px; display: flex; justify-content: flex-end;">
+              <button class="tt-exec-btn" onclick="execute4thStreetTicket('TICKET-4ST-003')">EXECUTE TICKET &gt;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Trading Desk / 1M Portfolio -->
+      <div class="tab-content" id="tab-portfolio">
+        <div class="sub-header">
+          <span>4TH STREET TRADING DESK</span>
+          <span class="engine-tag highlight-green" id="port-status-badge">1.0M LIVE</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="m-label">ACCOUNT NLV</span>
+            <span class="m-val highlight-green" id="port-nlv">KSh 1,000,000.00</span>
+            <span class="m-sub">Cash + Positions</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">UNALLOCATED</span>
+            <span class="m-val highlight-amber" id="port-cash">KSh 1,000,000.00</span>
+            <span class="m-sub" id="port-mmf-carry">In 14.2% MMF (+KSh 389/day)</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">UNREALIZED P&amp;L</span>
+            <span class="m-val" id="port-unrealized-pnl">+KSh 0.00 (0.00%)</span>
+            <span class="m-sub">Mark-to-market</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">REALIZED ALPHA</span>
+            <span class="m-val highlight-cyan" id="port-realized-pnl">+KSh 0.00</span>
+            <span class="m-sub">Closed profits</span>
+          </div>
+        </div>
+
+        <!-- Order Ticket -->
+        <div class="sub-header mt-8">
+          <span>ORDER TICKET</span>
+          <button class="reset-port-btn" id="btn-reset-portfolio">RESET 1M</button>
+        </div>
+
+        <div class="order-ticket-box">
+          <div class="ticket-row">
+            <div class="ticket-item">
+              <span class="p-sub">SYMBOL:</span>
+              <input type="text" id="order-sym" value="EQTY.KE" class="ticket-input" readonly>
+            </div>
+            <div class="ticket-item">
+              <span class="p-sub">ALLOCATION:</span>
+              <select id="order-amount-preset" class="ticket-dropdown">
+                <option value="100000">KSh 100K (10%)</option>
+                <option value="250000" selected>KSh 250K (25%)</option>
+                <option value="500000">KSh 500K (50%)</option>
+                <option value="1000000">KSh 1M (100%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="ticket-btn-row">
+            <button class="trade-btn btn-buy" id="btn-order-buy">BUY / LONG</button>
+            <button class="trade-btn btn-short" id="btn-order-short">SHORT / SELL</button>
+            <button class="trade-btn btn-hedge" id="btn-order-hedge">ML HEDGE</button>
+          </div>
+        </div>
+
+        <!-- Open Positions -->
+        <div class="sub-header mt-8">
+          <span>OPEN POSITIONS</span>
+          <span class="engine-tag" id="port-pos-count">0 ACTIVE</span>
+        </div>
+        <div class="trades-log-scroll" style="max-height: 200px;">
+          <table class="trades-table">
+            <thead>
+              <tr>
+                <th>ASSET</th>
+                <th>SIDE</th>
+                <th>QTY</th>
+                <th>ENTRY</th>
+                <th>CURRENT</th>
+                <th>UNREAL</th>
+                <th>ACT</th>
+              </tr>
+            </thead>
+            <tbody id="positions-body">
+              <tr><td colspan="7" class="loading-cell">No active positions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: Alpha Radar -->
+      <div class="tab-content" id="tab-radar">
+        <div class="sub-header">
+          <span>INEFFICIENCY SCANNER</span>
+          <span class="engine-tag highlight-amber">SCANNING</span>
+        </div>
+
+        <div class="radar-cards-container">
+          <div class="radar-card">
+            <div class="rc-header">
+              <span class="rc-title">1. BANKING DUOPOLY COINTEGRATION</span>
+              <span class="rc-tag highlight-green">HIGH PROB</span>
+            </div>
+            <div class="rc-body">
+              <div class="rc-stat-row"><span>PAIR:</span><b>EQTY.KE vs KCB.KE</b></div>
+              <div class="rc-stat-row"><span>Z-SCORE:</span><b class="highlight-red">-2.14 (Oversold)</b></div>
+              <div class="rc-stat-row"><span>HALF-LIFE:</span><b>5.2 Days</b></div>
+              <div class="rc-stat-row"><span>WIN PROB:</span><b class="highlight-green">82.4%</b></div>
+              <div class="rc-desc">Foreign block selling depressed EQTY. Sector fundamentals unchanged. Long EQTY / Short KCB extracts reversion alpha.</div>
+            </div>
+            <button class="radar-card-btn" id="radar-card-eqty">DEPLOY KES 500K HEDGE</button>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-header">
+              <span class="rc-title">2. USD/KES FX TRANSMISSION LAG</span>
+              <span class="rc-tag highlight-cyan">ACTIVE</span>
+            </div>
+            <div class="rc-body">
+              <div class="rc-stat-row"><span>COUNTER:</span><b>SCOM.KE</b></div>
+              <div class="rc-stat-row"><span>USD/KES MOM:</span><b>+0.42% (7-Day)</b></div>
+              <div class="rc-stat-row"><span>REPRICING LAG:</span><b>8.4 Days</b></div>
+              <div class="rc-stat-row"><span>PROJ DRIFT:</span><b class="highlight-green">+3.80%</b></div>
+              <div class="rc-desc">Interbank FX stabilized at 129.50. SCOM capex relief not priced in by retail.</div>
+            </div>
+            <button class="radar-card-btn" id="radar-card-scom">DEPLOY KES 250K FX HEDGE</button>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-header">
+              <span class="rc-title">3. T-BILL AUCTION VS MMF DURATION</span>
+              <span class="rc-tag highlight-amber">CARRY</span>
+            </div>
+            <div class="rc-body">
+              <div class="rc-stat-row"><span>CBK 91-DAY:</span><b>15.80% Yield</b></div>
+              <div class="rc-stat-row"><span>TOP MMF:</span><b>14.20% Yield</b></div>
+              <div class="rc-stat-row"><span>PORTFOLIO LAG:</span><b>~32 Days</b></div>
+              <div class="rc-desc">Idle cash sweeps into 14.2% MMF daily. Zero cash drag while waiting for dislocations.</div>
+            </div>
+            <button class="radar-card-btn" id="radar-card-mmf">ALLOCATE 14.2% MMF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Strategy Backtester -->
+      <div class="tab-content" id="tab-strategy">
+        <div class="sub-header">
+          <span>STRATEGY LAB</span>
+          <span class="engine-tag">BACKTESTER</span>
+        </div>
+
+        <div class="strat-controls-box">
+          <div class="strat-row">
+            <label class="strat-lbl">STRATEGY:</label>
+            <select id="strat-select" class="strat-dropdown">
+              <option value="KENYA_ML_HEDGE" selected>4th Street ML Factor Hedger</option>
+              <option value="SMA_CROSS">SMA Crossover (Trend)</option>
+              <option value="RSI_REVERSAL">RSI Mean Reversion</option>
+              <option value="BOLLINGER_BREAKOUT">Bollinger Breakout</option>
+            </select>
+          </div>
+
+          <div class="strat-params-grid" id="strat-params">
+            <div class="param-item">
+              <span class="p-sub" id="lbl-param-fast">FAST:</span>
+              <input type="number" id="param-fast" value="10" min="2" max="100">
+            </div>
+            <div class="param-item">
+              <span class="p-sub" id="lbl-param-slow">SLOW:</span>
+              <input type="number" id="param-slow" value="30" min="5" max="200">
+            </div>
+            <div class="param-item">
+              <span class="p-sub" id="lbl-param-rsi">RSI:</span>
+              <input type="number" id="param-rsi" value="14" min="2" max="50">
+            </div>
+          </div>
+
+          <button id="run-backtest-btn" class="run-strat-btn">EXECUTE BACKTEST</button>
+        </div>
+
+        <!-- Results -->
+        <div class="strat-results-deck" id="strat-results">
+          <div class="sub-header mt-8">
+            <span>SCORECARD</span>
+            <span class="engine-tag" id="strat-status-tag">READY</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="m-label">STRAT RETURN</span>
+              <span class="m-val highlight-green" id="res-strat-ret">--</span>
+              <span class="m-sub">Simulated equity</span>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">BUY &amp; HOLD</span>
+              <span class="m-val" id="res-bnh-ret">--</span>
+              <span class="m-sub">Benchmark</span>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">WIN RATE</span>
+              <span class="m-val highlight-amber" id="res-win-rate">--</span>
+              <span class="m-sub">% profitable</span>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">PROFIT FACTOR</span>
+              <span class="m-val" id="res-pf">--</span>
+              <span class="m-sub">Gross W/L</span>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">TRADES</span>
+              <span class="m-val" id="res-trades-count">--</span>
+              <span class="m-sub">Signals generated</span>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">ALPHA</span>
+              <span class="m-val highlight-cyan" id="res-alpha">--</span>
+              <span class="m-sub">Excess return</span>
+            </div>
+          </div>
+
+          <!-- Trade Log -->
+          <div class="sub-header mt-12">
+            <span>TRADE LOG</span>
+          </div>
+          <div class="trades-log-scroll">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>ENTRY</th>
+                  <th>EXIT</th>
+                  <th>ENTRY PX</th>
+                  <th>EXIT PX</th>
+                  <th>P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody id="trades-log-body">
+                <tr><td colspan="5" class="loading-cell">Execute strategy to view trades</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Quant Risk -->
+      <div class="tab-content" id="tab-quant">
+        <div class="sub-header">
+          <span>QUANT RISK METRICS</span>
+          <span class="engine-tag">GS-QUANT</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="m-label">ANN. VOLATILITY</span>
+            <span class="m-val highlight-amber" id="qm-vol">--</span>
+            <span class="m-sub">252-day scaled</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">30D ROLLING VOL</span>
+            <span class="m-val" id="qm-vol30">--</span>
+            <span class="m-sub">Short-term regime</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">SHARPE</span>
+            <span class="m-val highlight-green" id="qm-sharpe">--</span>
+            <span class="m-sub">Risk-adjusted</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">SORTINO</span>
+            <span class="m-val" id="qm-sortino">--</span>
+            <span class="m-sub">Downside vol</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">MAX DRAWDOWN</span>
+            <span class="m-val highlight-red" id="qm-mdd">--</span>
+            <span class="m-sub">Peak-to-trough</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">VaR (95% 1-D)</span>
+            <span class="m-val" id="qm-var95">--</span>
+            <span class="m-sub">Parametric 95%</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">VaR (99% 1-D)</span>
+            <span class="m-val highlight-red" id="qm-var99">--</span>
+            <span class="m-sub">Tail risk 99%</span>
+          </div>
+          <div class="metric-card">
+            <span class="m-label">30D Z-SCORE</span>
+            <span class="m-val" id="qm-zscore">--</span>
+            <span class="m-sub">Mean-reversion</span>
+          </div>
+        </div>
+
+        <div class="sub-header mt-12">
+          <span>RETURN DISTRIBUTION</span>
+        </div>
+        <div class="dist-chart-box">
+          <canvas id="dist-chart" height="110"></canvas>
+        </div>
+      </div>
+
+      <!-- TAB: Fundamentals -->
+      <div class="tab-content" id="tab-fa">
+        <div class="sub-header">
+          <span>FINANCIAL ANALYSIS</span>
+        </div>
+        <div class="fa-table-wrapper">
+          <table class="fa-table">
+            <tbody>
+              <tr><td>Ticker</td><td class="fa-v" id="fa-sym">--</td></tr>
+              <tr><td>Asset Class</td><td class="fa-v" id="fa-asset">Equities</td></tr>
+              <tr><td>Exchange</td><td class="fa-v" id="fa-ex">--</td></tr>
+              <tr><td>Currency</td><td class="fa-v" id="fa-cur">KES</td></tr>
+              <tr><td>52W High</td><td class="fa-v highlight-green" id="fa-52h">--</td></tr>
+              <tr><td>52W Low</td><td class="fa-v highlight-red" id="fa-52l">--</td></tr>
+              <tr><td>Ann. Exp Return</td><td class="fa-v" id="fa-exp-ret">--</td></tr>
+              <tr><td>Skewness</td><td class="fa-v" id="fa-skew">--</td></tr>
+              <tr><td>Kurtosis</td><td class="fa-v" id="fa-kurt">--</td></tr>
+              <tr><td>Risk Factor</td><td class="fa-v">GS Quant Alpha</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: HDS Holdings & Ownership -->
+      <div class="tab-content" id="tab-hds">
+        <div class="sub-header">
+          <span>HDS // HOLDINGS &amp; OWNERSHIP REGISTER</span>
+          <span class="engine-tag highlight-cyan" id="hds-filing-badge">AUDITED REGULATORY</span>
+        </div>
+
+        <!-- Float & Capital Overview -->
+        <div class="night-control-panel" style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="p-sub">TOTAL SHARES OUT:</span>
+            <span class="p-val highlight-amber" id="hds-shares-out">--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="p-sub">FREE FLOAT:</span>
+            <span class="p-val highlight-green" id="hds-free-float">--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="p-sub">TOP 10 CONCENTRATION:</span>
+            <span class="p-val highlight-cyan" id="hds-top10-pct">--</span>
+          </div>
+        </div>
+
+        <!-- Ownership Classification Breakdown -->
+        <div class="sub-header" style="margin-top:6px;">
+          <span>CDSC / 13F INVESTOR BREAKDOWN</span>
+        </div>
+        <div class="hds-breakdown-box" style="padding:6px 8px; background:#0d1117; border:1px solid #212936; border-radius:4px; margin-bottom:8px;">
+          <div style="display:flex; height:12px; border-radius:2px; overflow:hidden; margin-bottom:6px;">
+            <div id="hds-bar-foreign" style="background:#00e5ff; width:35%;" title="Foreign Institutional"></div>
+            <div id="hds-bar-dom" style="background:#00ff88; width:35%;" title="Domestic Institutional & Pensions"></div>
+            <div id="hds-bar-insider" style="background:#ffaa00; width:20%;" title="Insiders & Sovereign"></div>
+            <div id="hds-bar-retail" style="background:#ff3366; width:10%;" title="Retail Public"></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; font-size:10px; font-family:'JetBrains Mono', monospace;">
+            <div><span style="color:#00e5ff;">■</span> Foreign Inst: <b id="hds-pct-foreign">--%</b></div>
+            <div><span style="color:#00ff88;">■</span> Domestic Inst: <b id="hds-pct-dom">--%</b></div>
+            <div><span style="color:#ffaa00;">■</span> Insiders/Govt: <b id="hds-pct-insider">--%</b></div>
+            <div><span style="color:#ff3366;">■</span> Retail Public: <b id="hds-pct-retail">--%</b></div>
+          </div>
+        </div>
+
+        <!-- Audited Shareholders Register Table -->
+        <div class="sub-header" style="margin-top:6px;">
+          <span>AUDITED SHAREHOLDER REGISTER (CDSC / SEC 13F)</span>
+        </div>
+        <div class="fa-table-wrapper" style="max-height:360px; overflow-y:auto;">
+          <table class="fa-table" style="font-size:10px;">
+            <thead>
+              <tr style="border-bottom:1px solid #2d3748; color:#8b949e; text-align:left;">
+                <th style="padding:4px 2px;">#</th>
+                <th style="padding:4px 2px;">BENEFICIAL OWNER</th>
+                <th style="padding:4px 2px; text-align:right;">SHARES</th>
+                <th style="padding:4px 2px; text-align:right;">% OUT</th>
+              </tr>
+            </thead>
+            <tbody id="hds-table-body">
+              <tr><td colspan="4" class="loading-cell">Loading ownership register...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Key Insiders / Board Stakeholders -->
+        <div class="sub-header" style="margin-top:8px;">
+          <span>KEY INSIDERS &amp; CONTROLLING PARTIES</span>
+        </div>
+        <div id="hds-insiders-list" style="font-size:10px; font-family:'JetBrains Mono', monospace; color:#cbd5e0; padding:6px; background:#0d1117; border:1px solid #212936; border-radius:4px;">
+          Loading insider filings...
+        </div>
+      </div>
+
+      <!-- TAB: Order Book L2 -->
+      <div class="tab-content" id="tab-orderbook">
+        <div class="sub-header">
+          <span>DEPTH LADDER (L2)</span>
+          <span class="spread-indicator" id="book-spread">SPREAD: 0.05</span>
+        </div>
+        <div class="orderbook-deck">
+          <div class="book-side asks-side" id="book-asks"></div>
+          <div class="book-mid-price">
+            <span class="mid-lbl">LAST:</span>
+            <span class="mid-val" id="book-mid">--.--</span>
+          </div>
+          <div class="book-side bids-side" id="book-bids"></div>
+        </div>
+      </div>
+
+      <!-- TAB: News -->
+      <div class="tab-content" id="tab-news">
+        <div class="sub-header">
+          <span>REALTIME NEWS WIRE</span>
+          <span class="wire-live">● LIVE FEED</span>
+        </div>
+        <div class="news-controls-bar">
+          <div class="news-filter-btns">
+            <button class="news-filter-btn active" data-filter="ALL">ALL</button>
+            <button class="news-filter-btn" data-filter="HIGH">⚡ HIGH IMPACT</button>
+            <button class="news-filter-btn" data-filter="KENYA">NSE</button>
+            <button class="news-filter-btn" data-filter="GLOBAL">GLBL</button>
+          </div>
+          <input type="text" id="news-search-input" placeholder="Filter wire (Dividend, SCOM, CBK)..." class="news-search-input">
+        </div>
+        <div class="news-list" id="news-feed">
+          <div class="news-loading">Fetching wire reports...</div>
+        </div>
+      </div>
+
+      <!-- TAB: Day/Night Anomaly (Bruce Knuteson) -->
+      <div class="tab-content" id="tab-night">
+        <div class="sub-header">
+          <span>BRUCE KNUTESON // DAY VS. NIGHT ANOMALY</span>
+          <span class="engine-tag highlight-green">MIT / D.E. SHAW ALPHA</span>
+        </div>
+
+        <!-- Universe / Asset Selector -->
+        <div class="night-control-panel">
+          <div class="night-control-row">
+            <span class="p-sub">UNIVERSE:</span>
+            <select id="night-asset-select" class="ticket-dropdown" style="flex:1;">
+              <option value="SPY" selected>SPY - S&amp;P 500 ETF (33-Year Institutional Benchmark: 1993-2026)</option>
+              <option value="SCOM.KE">SCOM.KE - Safaricom PLC (NSE Auction Gap vs Day)</option>
+              <option value="EQTY.KE">EQTY.KE - Equity Group Holdings</option>
+              <option value="KCB.KE">KCB.KE - KCB Group PLC</option>
+              <option value="EABL.KE">EABL.KE - East African Breweries</option>
+            </select>
+          </div>
+          <div class="night-btn-row" style="margin-top:6px;">
+            <button class="radar-card-btn" id="btn-night-view-chart">RENDER ON MAIN CANVAS (LOG SCALE)</button>
+          </div>
+        </div>
+
+        <!-- 3-Column Comparison Matrix -->
+        <div class="night-matrix-grid">
+          <div class="night-col night-col-night">
+            <div class="night-col-header">
+              <span class="nc-icon">🌙</span>
+              <span class="nc-title">NIGHT ONLY</span>
+              <span class="nc-sub">CLOSE-TO-OPEN</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">TOTAL RETURN</span>
+              <span class="nc-val highlight-green" id="night-tot-ret">+1,290.3%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">ANN. RETURN</span>
+              <span class="nc-val highlight-green" id="night-ann-ret">8.75%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">ANN. VOL</span>
+              <span class="nc-val" id="night-vol">10.59%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">SHARPE RATIO</span>
+              <span class="nc-val highlight-green" id="night-sharpe">0.64</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">MAX DRAWDOWN</span>
+              <span class="nc-val highlight-amber" id="night-maxdd">-34.76%</span>
+            </div>
+          </div>
+
+          <div class="night-col night-col-hold">
+            <div class="night-col-header">
+              <span class="nc-icon">📈</span>
+              <span class="nc-title">BUY &amp; HOLD</span>
+              <span class="nc-sub">FULL 24-HR</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">TOTAL RETURN</span>
+              <span class="nc-val highlight-cyan" id="hold-tot-ret">+1,651.7%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">ANN. RETURN</span>
+              <span class="nc-val highlight-cyan" id="hold-ann-ret">10.78%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">ANN. VOL</span>
+              <span class="nc-val" id="hold-vol">18.56%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">SHARPE RATIO</span>
+              <span class="nc-val" id="hold-sharpe">0.47</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">MAX DRAWDOWN</span>
+              <span class="nc-val highlight-red" id="hold-maxdd">-56.47%</span>
+            </div>
+          </div>
+
+          <div class="night-col night-col-day">
+            <div class="night-col-header">
+              <span class="nc-icon">☀️</span>
+              <span class="nc-title">DAY ONLY</span>
+              <span class="nc-sub">OPEN-TO-CLOSE</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">TOTAL RETURN</span>
+              <span class="nc-val highlight-red" id="day-tot-ret">+26.0%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">ANN. RETURN</span>
+              <span class="nc-val highlight-red" id="day-ann-ret">1.85%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">ANN. VOL</span>
+              <span class="nc-val" id="day-vol">15.17%</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">SHARPE RATIO</span>
+              <span class="nc-val highlight-red" id="day-sharpe">-0.01</span>
+            </div>
+            <div class="nc-metric">
+              <span class="nc-lbl">MAX DRAWDOWN</span>
+              <span class="nc-val highlight-red" id="day-maxdd">-68.49%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal Analysis Readout -->
+        <div class="fund-mandate-card" style="margin-top:8px;">
+          <div class="fmc-top">
+            <span class="fmc-name">QUANT RESEARCH BRIEF // BRUCE KNUTESON</span>
+            <span class="fmc-mandate">D.E. SHAW &amp; MIT PHYSICIST</span>
+          </div>
+          <div class="quant-brief-text">
+            <p><strong>1. THE 100% PUZZLE:</strong> Over 33 years on the S&amp;P 500, virtually <em>all</em> equity market compounding occurred between 4:00 PM and 9:30 AM. Intraday trading was flat to negative (+26% total across 8,400+ sessions).</p>
+            <p><strong>2. THE SLIPPAGE PARADOX:</strong> While the overnight Sharpe ratio (0.64) crushes daytime (-0.01), trading it requires 504 round-trips/year. Bid-ask spreads and brokerage commissions destroyed public ETFs (NightShares liquidated in 2023).</p>
+            <p><strong>3. KENYA APPLICATION:</strong> The NSE lacks overnight futures; the equivalent gap is generated in the <strong>9:00 AM – 9:30 AM Pre-Open Auction</strong>. Tracking opening gaps isolates broker inventory positioning before continuous matching begins.</p>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Bottom Status Bar -->
+  <footer class="bottom-status-bar">
+    <div class="status-sec">
+      <span class="st-key">DESK:</span>
+      <span class="st-val highlight-amber">4TH STREET TERMINAL</span>
+    </div>
+    <div class="status-sec">
+      <span class="st-key">MARKET:</span>
+      <span class="st-val highlight-cyan">NSE &amp; GLOBAL</span>
+    </div>
+    <div class="status-sec">
+      <span class="st-key">ENGINE:</span>
+      <span class="st-val live-stream-badge">LIVE 1.0s</span>
+    </div>
+    <div class="status-sec">
+      <span class="st-key">JUPYTER:</span>
+      <a href="http://localhost:8888/lab" target="_blank" class="st-link">localhost:8888</a>
+    </div>
+    <div class="status-sec ml-auto">
+      <span class="st-key">CMD:</span>
+      <span class="st-val"><code>SCOM</code> <code>EQTY</code> <code>CIC-MMF</code> <code>USDKES</code></span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
